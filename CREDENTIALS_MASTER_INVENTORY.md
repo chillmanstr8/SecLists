@@ -224,3 +224,122 @@ Named like credentials but are URL paths / injection payloads, listed here to pr
 - **"Attached to a source"** (where the list was harvested) = Section 3 breach lists; useful for
   knowing a list's character, not for targeting a live service.
 - **Everything in Sections 2, 5** is generic — no service mapping.
+
+---
+---
+
+# PART B — Upstream SecLists (latest `danielmiessler/SecLists`, pulled 2026-12-11)
+
+> This repo (`chillmanstr8/SecLists`) is an **old, flat snapshot**. The current upstream is
+> reorganized and much larger. Part A above documents what is physically committed *here*;
+> Part B documents the latest upstream, which has far richer **service-attributed** data —
+> the part of your request that matters most. Pulled via shallow sparse clone of
+> `Passwords/` + `Usernames/` only.
+
+## B1. Upstream headline numbers
+
+| Category | Files | Total lines |
+|---|---:|---|
+| `Passwords/Common-Credentials/` (generic + language-specific) | 85 | ~32,403,800 |
+| `Passwords/Leaked-Databases/` (breach-sourced) | 56 | ~9,591,400 |
+| `Passwords/Default-Credentials/` (**service-attributed**) | ~495 | ~8,044 |
+| `Usernames/` | ~13 | ~8,296,400 |
+| Other (Malware, WiFi-WPA, Software, Honeypot, PHP-Hashes, Books, Wikipedia, Permutations, Keyboard-Walks) | ~75 | — |
+
+The headline for *service attribution*: **899 vendors** in the default-password CSV,
+**232 router brands** as individual files, **11 protocol/service** default-cred lists, and
+an **ICS/SCADA** CSV with device+port+protocol.
+
+## B2. `Default-Credentials/` — the service-attributed core
+
+### Per-vendor master CSV
+- **`default-passwords.csv`** — **2,875 rows across 899 distinct vendors** (vs. 548 in this fork).
+  Columns: `Vendor, Username, Password, Comments`.
+- **`default-passwords.txt`** — 1,335 lines, flat `user password` form of the same.
+
+### Per-service / per-protocol default-credential lists
+Each file is tied to a **specific service or protocol** — this is the cleanest "attached to a
+service" data in the whole project:
+
+| File | Lines | Service / protocol |
+|---|---:|---|
+| `oracle-betterdefaultpasslist.txt` | 716 | Oracle DB |
+| `Oracle EBS passwordlist.txt` / `userlist.txt` | 249 / 249 | Oracle E-Business Suite |
+| `telnet-phenoelit.txt` | 560 | Telnet (Phenoelit DB) |
+| `telnet-betterdefaultpasslist.txt` | 152 | Telnet |
+| `ssh-betterdefaultpasslist.txt` | 136 | SSH |
+| `tomcat-betterdefaultpasslist.txt` (+ base64 variant 79) | 76 | Apache Tomcat manager |
+| `mssql-betterdefaultpasslist.txt` | 67 | Microsoft SQL Server |
+| `ftp-betterdefaultpasslist.txt` | 66 | FTP |
+| `vnc-betterdefaultpasslist.txt` | 41 | VNC |
+| `windows-betterdefaultpasslist.txt` | 27 | Windows |
+| `mysql-betterdefaultpasslist.txt` | 23 | MySQL |
+| `avaya_defaultpasslist.txt` | 18 | Avaya PBX |
+| `cryptominers.txt` | 12 | Crypto-miner default logins |
+| `db2-betterdefaultpasslist.txt` | 8 | IBM DB2 |
+| `postgres-betterdefaultpasslist.txt` | 8 | PostgreSQL |
+| `citrix.txt` | 4 | Citrix |
+| `cirt-net_collection.txt` | 1,041 | Mixed (CIRT.net default-password DB) |
+
+### `Default-Credentials/Routers/` — **232 router brands**
+466 files = one `*_default-passwords.txt` + one `*_default-users.txt` per brand, for **232
+distinct router/modem/AP vendors** (100fio, 2wire, 3com, actiontec, adtran, airlive, alcatel,
+alcatel-lucent, …). Plus `0ALL-USERNAMES-AND-PASSWORDS.txt` (168 lines, combined) and a README.
+Every file is attributed to a named hardware vendor.
+
+### `scada-pass.csv` — ICS/SCADA, 107 rows / 38 vendors
+Same SCADA StrangeLove source as Part A §4b: `Vendor, Device, Default password, Port, Device type,
+Protocol, Source`. Top vendors: Schneider Electric, Emerson, Digi, B&B Electronics, Siemens,
+Rockwell/Allen-Bradley, Moxa, Yokogawa (full breakdown in Part A §4b — unchanged between versions).
+
+## B3. `Common-Credentials/` — generic (no service), 85 files / ~32.4M lines
+Largest: `Pwdb_top-10000000.txt` (10,000,000), `xato-net-10-million-passwords.txt` (5,189,454),
+and `Language-Specific/` lists — Dutch (4,322,843), Chinese (4,106,545), German (1,834,304),
+Polish (1,001,200), Spanish (525,958, usernames+passwords). Plus the `10-million-password-list-top-N`
+and `rockyou`/`500-worst`/`darkweb` families.
+
+## B4. `Leaked-Databases/` — breach-sourced, 56 files / ~9.59M lines
+Attributed to origin breach, not a live service. Largest: `md5decryptor-uk.txt` (3,431,316),
+`alleged-gmail-passwords.txt` (3,132,006), `000webhost.txt` (720,302), `Ashley-Madison.txt`
+(375,853), `honeynet*` (~227k each), `phpbb*` (~184k each), `rockyou.txt.tar.gz` (compressed).
+
+## B5. Other upstream password categories
+| Dir / file | Lines | Notes |
+|---|---:|---|
+| `Malware/mirai-botnet.txt` | 60 | Mirai IoT worm telnet pairs |
+| `Malware/conficker.txt` | 181 | Conficker worm list |
+| `WiFi-WPA/probable-v2-wpa-top4800.txt` (+447, +62) | 4,800 | WPA/WiFi candidate keys |
+| `Software/bt4-password.txt` | 1,652,903 | BackTrack 4 |
+| `Software/cain-and-abel.txt` | 306,706 | Cain & Abel |
+| `Software/john-the-ripper.txt` | 3,106 | John default |
+| `mssql-passwords-nansh0u-guardicore.txt` | — | MSSQL (Nansh0u campaign) — service-attributed |
+| `scraped-JWT-secrets.txt` | — | JWT signing secrets (service = JWT/HMAC) |
+| `corporate_passwords.txt`, `stupid-ones-in-production.txt` | — | Misc curated |
+| `PHP-Hashes/` | 48 files | Pre-hashed variants |
+
+## B6. Upstream `Usernames/` — including service-attributed
+| File | Lines | Attribution |
+|---|---:|---|
+| `xato-net-10-million-usernames.txt` | 8,295,455 | Generic (Xato corpus) |
+| `cirt-default-usernames.txt` | 828 | **Default** usernames (CIRT.net) |
+| `sap-default-usernames.txt` | 23 | **SAP** default accounts |
+| `mssql-usernames-nansh0u-guardicore.txt` | 10 | **MSSQL** (Nansh0u) |
+| `CommonAdminBase64.txt` | 113 | Base64-encoded admin names |
+| `top-usernames-shortlist.txt` | 17 | Quick admin/root list |
+| `Names/` + `Honeypot-Captures/` | — | Generic name dictionaries |
+
+## B7. Summary — where service attribution lives (upstream)
+
+| Attribution strength | Where | Scale |
+|---|---|---|
+| Vendor + device + port + protocol | `scada-pass.csv` | 107 entries, 38 vendors |
+| Named hardware vendor (per-file) | `Default-Credentials/Routers/` | 232 brands |
+| Vendor + account | `default-passwords.csv` | 2,875 rows, 899 vendors |
+| Service/protocol | `*-betterdefaultpasslist.txt`, `telnet-phenoelit`, Oracle EBS, `cirt-net_collection` | 11 services, ~3,400 lines |
+| Default usernames by product | `sap-`, `mssql-`, `cirt-default-usernames` | 3 files |
+| Breach origin only (not a live target) | `Leaked-Databases/` | 56 files |
+| None (generic) | `Common-Credentials/`, `xato` usernames, `Names/` | ~40M lines |
+
+> **Local copy:** upstream was cloned (sparse) to `/home/user/seclists-upstream` for this analysis.
+> It is ~1.1 GB and is not part of this repo. Delete with `rm -rf /home/user/seclists-upstream`
+> when done, or I can merge selected upstream `Default-Credentials/` files into this fork if you want them committed.
